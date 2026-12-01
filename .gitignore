@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+
+# Xcode user & build artifacts
+xcuserdata/
+*.xcuserstate
+*.xcuserdatad
+DerivedData/
+build/
+.build/
+*.xccheckout
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Local agent configuration
+.agents/
+
+# User data & secrets
+transactions.json
+transactions.enc
+*.csv
+.env
+.env.*

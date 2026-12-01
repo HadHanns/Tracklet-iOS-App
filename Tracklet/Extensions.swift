@@ -1,8 +1,6 @@
 //
-//  Extentions.swift
+//  Extensions.swift
 //  Tracklet
-//
-//  Created by Haddad Hannan SRG on 29/08/24.
 //
 
 import Foundation
@@ -15,69 +13,70 @@ extension Color {
     static let systemBackground = Color(uiColor: .systemBackground)
 }
 
-//extension DateFormatter {
-//    static let allNumericUSA: DateFormatter = {
-//        print("Initializing DateFormatter")
-//        let formatter = DateFormatter()
-//        formatter.dateFormat = "MM/dd/yyyy"
-//        
-//        return formatter
-//    }()
-//}
-
 extension DateFormatter {
-    static let dateFormat1: DateFormatter = {
+    static let isoDate: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.dateFormat = "d MMM yyyy"
+        formatter.dateFormat = "yyyy-MM-dd"
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = .current
         return formatter
     }()
-    
-    static let dateFormat2: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "dd/MM/yyyy, HH.mm"
-        return formatter
+
+    private static let legacyFormatters: [DateFormatter] = {
+        let patterns = [
+            "d MMM yyyy",
+            "MMM d, yyyy",
+            "dd/MM/yyyy, HH.mm",
+            "MM/dd/yyyy"
+        ]
+        var formatters: [DateFormatter] = []
+        for pattern in patterns {
+            let posix = DateFormatter()
+            posix.dateFormat = pattern
+            posix.locale = Locale(identifier: "en_US_POSIX")
+            posix.timeZone = .current
+            formatters.append(posix)
+
+            let local = DateFormatter()
+            local.dateFormat = pattern
+            local.locale = .current
+            local.timeZone = .current
+            formatters.append(local)
+        }
+        return formatters
     }()
-    
+
     static func dateFromString(_ string: String) -> Date? {
-        return dateFormat1.date(from: string) ?? dateFormat2.date(from: string)
+        if let iso = isoDate.date(from: string) {
+            return iso
+        }
+        for formatter in legacyFormatters {
+            if let date = formatter.date(from: string) {
+                return date
+            }
+        }
+        return nil
     }
 }
-
-
-//extension String {
-//    func dateParsed() -> Date {
-//        guard let parsedDate = DateFormatter.allNumericUSA.date(from: self) else {return Date()}
-//        
-//        return parsedDate
-//    }
-//}
 
 extension String {
     func dateParsed() -> Date {
-        guard let parsedDate = DateFormatter.dateFromString(self) else {
-            print("Failed to parse date for string: \(self)")
-            return Date()
-        }
-        return parsedDate
+        DateFormatter.dateFromString(self) ?? Date()
     }
 }
-
-    
-//extension Date: Strideable {
-//    func formatted() -> String {
-//        return self.formatted(.dateTime.year().month().day())
-//    }
-//}
 
 extension Date {
+    func isoString() -> String {
+        DateFormatter.isoDate.string(from: self)
+    }
+
     func formatted() -> String {
-        return self.formatted(.dateTime.year().month().day())
+        formatted(.dateTime.year().month().day())
     }
 }
-
 
 extension Double {
     func roundedTo2Digits() -> Double {
-        return (self * 100).rounded() / 100
+        (self * 100).rounded() / 100
     }
 }

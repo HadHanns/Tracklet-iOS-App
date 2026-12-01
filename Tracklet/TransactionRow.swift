@@ -2,55 +2,68 @@
 //  TransactionRow.swift
 //  Tracklet
 //
-//  Created by Haddad Hannan SRG on 30/08/24.
-//
 
 import SwiftUI
 import SwiftUIFontIcon
 
 struct TransactionRow: View {
     var transaction: Transaction
-    
+    var hideAmount: Bool = false
+    var currencyCode: String = "IDR"
+    var locale: Locale = Locale(identifier: "en_US")
+    var customCategories: [CustomCategory] = []
+
     var body: some View {
-        HStack(spacing: 20){
-            //MARK: Transaction Category Icon
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(Color.icon.opacity(0.3))
+        let iconCode = Category.resolveIcon(categoryId: transaction.categoryId, customCategories: customCategories)
+
+        HStack(spacing: 16) {
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(Color.Icon.opacity(0.2))
                 .frame(width: 44, height: 44)
-                .overlay{
-                    FontIcon.text(.awesome5Solid(code: transaction.icon), fontsize: 24, color: Color.icon)
+                .overlay {
+                    FontIcon.text(.awesome5Solid(code: iconCode), fontsize: 20, color: Color.Icon)
                 }
-            
-            VStack(alignment: .leading, spacing: 6) {
-                //MARK: Transaction Merchant
+
+            VStack(alignment: .leading, spacing: 4) {
                 Text(transaction.merchant)
-                    .font(.subheadline)
-                    .bold()
+                    .font(.subheadline.bold())
+                    .foregroundStyle(.primary)
                     .lineLimit(1)
-                
-                //MARK: Transaction Category
-                Text(transaction.category)
-                    .font(.footnote)
-                    .opacity(0.7)
-                    .lineLimit(1)
-                
-                //MARK: Transaction Date
-                Text(transaction.dateParsed, format: .dateTime.year().month().day())
+
+                Text(transaction.account.isEmpty ? transaction.category : "\(transaction.category) · \(transaction.account)")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
+
+                if !transaction.note.isEmpty {
+                    Text(transaction.note)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+
+                Text(transaction.dateParsed, format: .dateTime.year().month().day())
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
-            
+
             Spacer()
-            
-            //MARK: Transaction Amount
-            Text(transaction.signedAmount, format: .currency(code: "IDR"))
-                .bold()
-                .foregroundColor(transaction.type == TransactionType.credit.rawValue ? Color.textHL: .primary)
+
+            Group {
+                if hideAmount {
+                    Text("••••••")
+                } else {
+                    Text(transaction.signedAmount, format: .currency(code: currencyCode).locale(locale))
+                }
+            }
+            .font(.subheadline.bold())
+            .foregroundColor(transaction.type == TransactionType.credit.rawValue ? Color.Icon : .primary)
         }
-            .padding([.top, .bottom], 8)
+        .padding(.vertical, 6)
     }
 }
 
 #Preview {
     TransactionRow(transaction: transactionPreviewData)
+        .padding()
 }
