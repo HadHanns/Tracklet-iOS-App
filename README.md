@@ -78,12 +78,12 @@ Aplikasi pencatat keuangan pribadi berbasis SwiftUI untuk iOS. Semua catatan tra
 
 1. Kloning repositori:
    ```bash
-   git clone https://github.com/HadHanns/Tracklet-iOS-App.git
+   git clone https://github.com/HadHanns/Tracklet.git
    ```
 
 2. Masuk ke direktori proyek lalu buka di Xcode:
    ```bash
-   cd Tracklet-iOS-App
+   cd Tracklet
    open Tracklet.xcodeproj
    ```
 
@@ -93,4 +93,4 @@ Aplikasi pencatat keuangan pribadi berbasis SwiftUI untuk iOS. Semua catatan tra
 
 ## Kontribusi
 
-Proyek ini bersifat *open source*. Jika menemukan bug atau ingin mengusulkan fitur baru, silakan buka tiket di [GitHub Issues](https://github.com/HadHanns/Tracklet-iOS-App/issues).
+Proyek ini bersifat *open source*. Jika menemukan bug atau ingin mengusulkan fitur baru, silakan buka tiket di [GitHub Issues](https://github.com/HadHanns/Tracklet/issues).
